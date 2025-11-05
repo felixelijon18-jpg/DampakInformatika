@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dampak Sosial Informatika</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Konfigurasi Font Inter dan Warna Primer -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7; /* Off-white background */
+        }
+        .text-primary-blue {
+            color: #2563eb; /* Blue-600 */
+        }
+        .bg-primary-blue {
+            background-color: #2563eb;
+        }
+    </style>
+    <script>
+        // Data Soal Pilihan Ganda
+        const quizData = [
+            {
+                question: "Apa dampak positif utama informatika terhadap komunikasi global?",
+                options: [
+                    "Biaya komunikasi menjadi mahal",
+                    "Batasan geografis semakin ketat",
+                    "Komunikasi global real-time dan efisien",
+                    "Peningkatan surat fisik"
+                ],
+                answer: 2 // Indeks C
+            },
+            {
+                question: "Ancaman yang paling sering dikaitkan dengan penyebaran informasi palsu di internet adalah...",
+                options: [
+                    "Cyber security",
+                    "Cyberbullying",
+                    "Hoaks (misinformasi) dan disinformasi",
+                    "Otomatisasi kerja"
+                ],
+                answer: 2 // Indeks C
+            },
+            {
+                question: "Pernyataan yang paling tepat menjelaskan konsep 'Jejak Digital' adalah...",
+                options: [
+                    "Jejak kaki di pantai yang difoto",
+                    "Semua data, interaksi, dan aktivitas online yang ditinggalkan seseorang",
+                    "Tanda tangan digital pada dokumen elektronik",
+                    "Algoritma enkripsi"
+                ],
+                answer: 1 // Indeks B
+            },
+            {
+                question: "Contoh nyata peluang ekonomi digital yang muncul akibat informatika adalah...",
+                options: [
+                    "Penurunan harga minyak dunia",
+                    "Penemuan platform E-commerce dan layanan digital (GoJek, Tokopedia, dll.)",
+                    "Peningkatan polusi udara",
+                    "Ketergantungan pada mesin cetak"
+                ],
+                answer: 1 // Indeks B
+            },
+            {
+                question: "Sikap utama yang harus diutamakan saat berinteraksi di dunia maya berdasarkan Etika Berinformatika (Netiket) adalah...",
+                options: [
+                    "Kebebasan berpendapat tanpa batas",
+                    "Anonimitas total",
+                    "Menghormati privasi, hak cipta, dan menjaga kesopanan digital",
+                    "Menyebarkan semua konten pribadi orang lain"
+                ],
+                answer: 2 // Indeks C
+            }
+        ];
+
+        // Fungsi untuk men-generate soal
+        function generateQuiz() {
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = ''; // Bersihkan konten lama
+
+            quizData.forEach((q, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'p-6 bg-white rounded-xl shadow-lg mb-6';
+                
+                let optionsHtml = q.options.map((option, optIndex) => `
+                    <label class="block mb-2 cursor-pointer hover:bg-blue-50 p-3 rounded-lg transition duration-200">
+                        <input type="radio" name="question${index}" value="${optIndex}" class="mr-3 text-primary-blue focus:ring-primary-blue">
+                        ${String.fromCharCode(65 + optIndex)}. ${option}
+                    </label>
+                `).join('');
+
+                questionElement.innerHTML = `
+                    <p class="font-semibold text-lg text-gray-800 mb-4">Soal ${index + 1}: ${q.question}</p>
+                    <div id="options-q${index}">
+                        ${optionsHtml}
+                    </div>
+                    <div id="result-q${index}" class="mt-3 font-medium text-sm hidden"></div>
+                `;
+                quizContainer.appendChild(questionElement);
+            });
+        }
+
+        // Fungsi untuk memeriksa jawaban
+        function checkAnswers() {
+            let score = 0;
+            const totalQuestions = quizData.length;
+            
+            quizData.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                const resultDiv = document.getElementById(`result-q${index}`);
+                const optionsDiv = document.getElementById(`options-q${index}`);
+
+                // Sembunyikan semua hasil lama
+                resultDiv.classList.add('hidden');
+                optionsDiv.querySelectorAll('label').forEach(label => {
+                    label.classList.remove('bg-green-100', 'bg-red-100', 'border-2', 'border-green-500', 'border-red-500');
+                });
+                
+                if (selectedOption) {
+                    const selectedAnswerIndex = parseInt(selectedOption.value);
+                    const isCorrect = selectedAnswerIndex === q.answer;
+
+                    resultDiv.textContent = isCorrect ? "✅ Jawaban Anda Benar!" : `❌ Jawaban Anda Salah. Jawaban yang benar adalah ${String.fromCharCode(65 + q.answer)}.`;
+                    resultDiv.className = `mt-3 p-3 rounded-lg font-medium text-sm block ${isCorrect ? 'text-green-800 bg-green-100' : 'text-red-800 bg-red-100'}`;
+                    
+                    if (isCorrect) {
+                        score++;
+                    }
+
+                    // Highlight jawaban yang dipilih
+                    const selectedLabel = selectedOption.closest('label');
+                    selectedLabel.classList.add(isCorrect ? 'bg-green-100' : 'bg-red-100');
+
+                    // Highlight jawaban yang benar (jika salah)
+                    if (!isCorrect) {
+                        const correctLabel = optionsDiv.querySelectorAll('label')[q.answer];
+                        correctLabel.classList.add('bg-green-100', 'border-2', 'border-green-500');
+                    }
+                } else {
+                    resultDiv.textContent = "⚠️ Anda belum menjawab soal ini.";
+                    resultDiv.className = "mt-3 p-3 rounded-lg font-medium text-sm block text-yellow-800 bg-yellow-100";
+                }
+            });
+
+            // Tampilkan hasil akhir
+            const finalResultDiv = document.getElementById('final-result');
+            finalResultDiv.className = 'mt-8 p-6 rounded-xl shadow-2xl bg-primary-blue text-white text-center';
+            finalResultDiv.innerHTML = `
+                <h3 class="text-2xl font-bold mb-2">Hasil Akhir</h3>
+                <p class="text-xl">Anda mendapatkan <span class="font-extrabold text-3xl">${score}</span> dari ${totalQuestions} soal.</p>
+                <p class="mt-2 text-sm">${score === totalQuestions ? 'Selamat, nilai sempurna!' : 'Teruslah belajar untuk meningkatkan pemahaman Anda!'}</p>
+            `;
+            finalResultDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Jalankan saat dokumen selesai dimuat
+        document.addEventListener('DOMContentLoaded', () => {
+            generateQuiz();
+
+            // Setup smooth scrolling untuk navigasi
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</head>
+<body class="text-gray-900">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="#home" class="flex-shrink-0 font-extrabold text-xl text-primary-blue">
+                    DampakSI
+                </a>
+                <div class="flex space-x-4">
+                    <a href="#home" class="text-gray-600 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition duration-150">Home</a>
+                    <a href="#materi" class="text-gray-600 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition duration-150">Materi</a>
+                    <a href="#latihan-soal" class="text-gray-600 hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition duration-150">Latihan Soal</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Wrapper -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- 1. HOME Section (Jumbotron) -->
+        <section id="home" class="min-h-screen flex items-center justify-center bg-gray-100 rounded-2xl shadow-xl p-8 md:p-16 mb-12">
+            <div class="text-center max-w-4xl">
+                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-gray-900 leading-tight mb-6">
+                    Dampak Sosial Informatika <span class="text-primary-blue block mt-2">dalam Kehidupan Modern</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-gray-600 mb-8">
+                    Teknologi informasi telah mengubah cara kita hidup, bekerja, dan berinteraksi. Dari media sosial hingga kecerdasan buatan, informatika telah menjadi denyut nadi kehidupan modern, membawa kemudahan sekaligus tantangan sosial dan etika baru yang perlu kita pahami bersama.
+                </p>
+                <a href="#materi" class="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-full shadow-lg text-white bg-primary-blue hover:bg-blue-700 transition duration-300">
+                    Pelajari Lebih Lanjut
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. MATERI Section -->
+        <section id="materi" class="py-12 md:py-16">
+            <h2 class="text-4xl font-bold text-center mb-10 text-gray-900">Materi Pokok</h2>
+            
+            <div class="space-y-12">
+
+                <!-- Pengertian Dampak Sosial Informatika -->
+                <div class="bg-white p-8 rounded-2xl shadow-xl border-t-4 border-primary-blue">
+                    <h3 class="text-2xl font-bold mb-4 text-primary-blue">1. Pengertian Dampak Sosial Informatika</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        Dampak sosial informatika merujuk pada segala bentuk perubahan yang terjadi pada struktur, interaksi, dan perilaku masyarakat sebagai hasil dari implementasi dan penetrasi teknologi informasi dan komunikasi (TIK). Perubahan ini meliputi aspek ekonomi, budaya, politik, dan hubungan interpersonal.
+                    </p>
+                </div>
+
+                <!-- Dampak Positif -->
+                <div class="bg-white p-8 rounded-2xl shadow-xl border-t-4 border-green-500">
+                    <h3 class="text-2xl font-bold mb-4 text-green-700">2. Dampak Positif Informatika</h3>
+                    <ul class="list-disc pl-6 space-y-3 text-gray-700 leading-relaxed">
+                        <li><strong class="font-semibold">Kemudahan Komunikasi Global:</strong> Menghapus batas geografis, memungkinkan komunikasi real-time melalui media sosial, email, dan video konferensi.</li>
+                        <li><strong class="font-semibold">Akses Tak Terbatas ke Informasi:</strong> Mempercepat penyebaran ilmu pengetahuan dan pendidikan melalui internet (e-learning, perpustakaan digital).</li>
+                        <li><strong class="font-semibold">Efisiensi dan Otomatisasi Kerja:</strong> Meningkatkan produktivitas di berbagai sektor melalui sistem otomatisasi, *cloud computing*, dan perangkat lunak manajemen.</li>
+                        <li><strong class="font-semibold">Peluang Ekonomi Digital:</strong> Menciptakan model bisnis baru seperti *e-commerce*, *fintech*, dan ekonomi gig, yang membuka lapangan pekerjaan baru.</li>
+                        <li><strong class="font-semibold">Layanan Publik yang Lebih Baik:</strong> Mendorong implementasi *e-government* untuk layanan publik yang lebih cepat dan transparan.</li>
+                    </ul>
+                </div>
+
+                <!-- Dampak Negatif -->
+                <div class="bg-white p-8 rounded-2xl shadow-xl border-t-4 border-red-500">
+                    <h3 class="text-2xl font-bold mb-4 text-red-700">3. Dampak Negatif Informatika</h3>
+                    <ul class="list-disc pl-6 space-y-3 text-gray-700 leading-relaxed">
+                        <li><strong class="font-semibold">Isu Privasi dan Keamanan Data:</strong> Risiko kebocoran data pribadi, *hacking*, dan penyalahgunaan informasi oleh pihak tidak bertanggung jawab.</li>
+                        <li><strong class="font-semibold">Penyebaran Hoaks dan Misinformasi:</strong> Cepatnya penyebaran berita palsu yang memicu polarisasi, konflik sosial, dan kebingungan publik.</li>
+                        <li><strong class="font-semibold">Kecanduan Gadget dan Isolasi Sosial:</strong> Penggunaan perangkat yang berlebihan dapat menyebabkan masalah kesehatan mental, fisik, dan mengurangi interaksi sosial tatap muka.</li>
+                        <li><strong class="font-semibold">Cyberbullying dan Kejahatan Digital:</strong> Peningkatan pelecehan daring, penipuan online, dan bentuk-bentuk kejahatan siber lainnya.</li>
+                        <li><strong class="font-semibold">Pengangguran Struktural:</strong> Otomatisasi dan robotika dapat menggantikan pekerjaan manual, menuntut pekerja untuk terus meningkatkan keterampilan (*reskilling*).</li>
+                    </ul>
+                </div>
+
+                <!-- Etika Berinformatika -->
+                <div class="bg-white p-8 rounded-2xl shadow-xl border-t-4 border-yellow-500">
+                    <h3 class="text-2xl font-bold mb-4 text-yellow-700">4. Etika Berinformatika (Etika Digital)</h3>
+                    <ul class="list-disc pl-6 space-y-3 text-gray-700 leading-relaxed">
+                        <li><strong class="font-semibold">Literasi Digital:</strong> Kemampuan untuk menggunakan teknologi dan internet secara cerdas, kritis, dan bertanggung jawab (membedakan fakta dan opini/hoaks).</li>
+                        <li><strong class="font-semibold">Menghargai Hak Cipta:</strong> Tidak menyalin atau mendistribusikan karya orang lain tanpa izin atau atribusi yang tepat.</li>
+                        <li><strong class="font-semibold">Jejak Digital:</strong> Kesadaran bahwa semua aktivitas online meninggalkan jejak permanen yang dapat memengaruhi reputasi di masa depan.</li>
+                        <li><strong class="font-semibold">Netiket (Etika Bersosialisasi Online):</strong> Menerapkan standar kesopanan yang sama seperti interaksi tatap muka, menghindari *flaming* dan *hate speech*.</li>
+                    </ul>
+                </div>
+
+                <!-- Contoh Kasus Nyata -->
+                <div class="bg-white p-8 rounded-2xl shadow-xl border-t-4 border-gray-500">
+                    <h3 class="text-2xl font-bold mb-4 text-gray-700">5. Contoh Kasus Nyata</h3>
+                    <p class="text-gray-700 leading-relaxed">
+                        Di kehidupan sehari-hari, kita melihat dampak ini jelas:
+                        <ul class="list-inside list-decimal mt-4 space-y-3">
+                            <li>Seorang pelajar dapat mengambil kursus coding dari universitas ternama dunia (Dampak Positif: Akses Informasi).</li>
+                            <li>Seseorang kehilangan uang akibat klik tautan penipuan (*phishing*) yang berkedok hadiah (Dampak Negatif: Kejahatan Digital).</li>
+                            <li>Sebuah perusahaan beralih dari rapat fisik ke *video conference* untuk efisiensi waktu dan biaya (Dampak Positif: Efisiensi Kerja).</li>
+                            <li>Komentar negatif yang berlebihan dan menyakitkan di media sosial yang berujung pada depresi korban (Dampak Negatif: Cyberbullying).</li>
+                        </ul>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. LATIHAN SOAL Section -->
+        <section id="latihan-soal" class="py-12 md:py-16">
+            <h2 class="text-4xl font-bold text-center mb-10 text-gray-900">Latihan Soal Pilihan Ganda</h2>
+            <div id="quiz-container" class="max-w-3xl mx-auto">
+                <!-- Soal akan di-generate oleh JavaScript di sini -->
+            </div>
+
+            <div class="text-center max-w-3xl mx-auto mt-8">
+                <button onclick="checkAnswers()" class="px-8 py-3 text-lg font-semibold rounded-full shadow-lg text-white bg-green-600 hover:bg-green-700 transition duration-300 transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-green-300">
+                    Cek Jawaban
+                </button>
+            </div>
+
+            <!-- Hasil Akhir -->
+            <div id="final-result" class="max-w-3xl mx-auto mt-8 hidden">
+                <!-- Hasil akan ditampilkan di sini setelah cek jawaban -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white p-6 mt-12">
+        <div class="max-w-7xl mx-auto text-center">
+            <p class="text-sm">
+                &copy; 2024 Dampak Sosial Informatika.
+            </p>
+            <p class="text-xs mt-1 text-gray-400">
+                Dibuat oleh Felix Elijon Sidauruk – Kelas 12 – SMA N 1 Randublatung
+            </p>
+        </div>
+    </footer>
+
+</body>
+</html>
+
